@@ -60,6 +60,14 @@ body {
   margin-bottom: 12px;
 }
 
+/* A refresh is on the way and the numbers below are the last saved copy. */
+.revalidating {
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+  margin: -4px 0 10px;
+}
+
 .banner {
   background: var(--warning-bg);
   color: var(--warning);

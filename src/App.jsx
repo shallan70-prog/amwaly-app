@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import { isConfigured } from './api.js'
 import { clearAllCached } from './cache.js'
+import { prefetch } from './useCachedLoader.js'
+import { loadHome } from './homeData.js'
 import {
   lockEnabled, isSessionUnlocked, markUnlocked,
   noteHidden, notePageHide, consumeLeaveOnResume, consumeLeaveOnStartup, upgradeLegacyPin
@@ -55,6 +57,12 @@ export default function App() {
     }
   }, [])
 
+  // While the lock screen is up, fetch the home summary into the cache so Home opens on
+  // current numbers. Nothing from it is shown until the app is unlocked.
+  useEffect(() => {
+    if (configured && locked) prefetch('summary', loadHome)
+  }, [configured, locked, lockKey])
+
   if (!configured) {
     return <Onboarding onDone={() => { setConfigured(true); setLocked(lockEnabled()) }} />
   }
@@ -64,7 +72,14 @@ export default function App() {
   }
 
   if (addOpen) {
-    return <Add showToast={showToast} onClose={() => { setAddOpen(false); setDataKey((k) => k + 1) }} />
+    // The screens remount (and read the cache again) only when something was saved.
+    return (
+      <Add
+        showToast={showToast}
+        onClose={() => setAddOpen(false)}
+        onSaved={() => { setAddOpen(false); setDataKey((k) => k + 1) }}
+      />
+    )
   }
 
   return (

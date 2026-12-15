@@ -4,12 +4,13 @@ import { useCachedLoader } from '../useCachedLoader.js'
 import { KIND_FILTERS, entryMatches } from '../entries.js'
 import EntryRow from '../components/EntryRow.jsx'
 import StaleBanner from '../components/StaleBanner.jsx'
+import Revalidating from '../components/Revalidating.jsx'
 import { linkStyle } from './add/ui.jsx'
 
 const PAGE_SIZE = 30
 
 export default function History({ onBack, onOpen }) {
-  const { data, loading, error, staleError } = useCachedLoader('history', () => api.history())
+  const { data, loading, isRevalidating, error, staleError } = useCachedLoader('history', () => api.history())
   const [kind, setKind] = useState('all')
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(PAGE_SIZE)
@@ -28,6 +29,7 @@ export default function History({ onBack, onOpen }) {
       <div className="content">
         {loading && <div className="spinner" />}
         {error && <div className="card">تعذّر التحميل: {error}</div>}
+        <Revalidating on={isRevalidating} />
         <StaleBanner error={staleError} />
         {data && (
           <>

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
+import { loadHome } from '../homeData.js'
 import StaleBanner from '../components/StaleBanner.jsx'
+import Revalidating from '../components/Revalidating.jsx'
 import PriceWarnings from '../components/PriceWarnings.jsx'
-import { invalidate } from '../cache.js'
+import { invalidate, applyWriteResult } from '../cache.js'
 import { money, usd, agoText } from '../format.js'
 import CurrencyDetail from './CurrencyDetail.jsx'
 import DebtsDetail from './DebtsDetail.jsx'
@@ -36,7 +38,7 @@ function detailDepth() {
 }
 
 export default function Home({ showToast }) {
-  const { data, loading, error, staleError, mutate, reload } = useCachedLoader('summary', () => api.summary())
+  const { data, loading, isRevalidating, error, staleError, mutate, reload } = useCachedLoader('summary', loadHome)
   const [refreshError, setRefreshError] = useState('')
   const [detail, setDetail] = useState(detailFromHistory)
   const [entry, setEntry] = useState(null)
@@ -60,9 +62,10 @@ export default function Home({ showToast }) {
   }
   const closeDetail = () => window.history.back()
   const openEntry = (item) => { setEntry(item); openDetail(ENTRY_DETAIL) }
-  const entryChanged = (message) => {
-    invalidate(['portfolio', 'zakat', 'history'])
-    reload()
+  // The old numbers stay on screen with "بيحدّث..." until the new ones arrive.
+  const entryChanged = (message, res) => {
+    if (applyWriteResult(res, ['portfolio', 'zakat', 'history'])) mutate(res.summary)
+    else reload()
     showToast(message)
     closeDetail()
   }
@@ -124,6 +127,7 @@ export default function Home({ showToast }) {
       <div className="content">
         {loading && <div className="spinner" />}
         {error && <div className="card">تعذّر التحميل: {error}</div>}
+        <Revalidating on={isRevalidating} />
         <StaleBanner error={refreshError || staleError} />
         {data && (
           <>
