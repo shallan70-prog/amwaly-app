@@ -1,7 +1,7 @@
 import React from 'react'
 import { linkStyle } from './ui.jsx'
 
-const ITEMS = [
+export const ITEMS = [
   { id: 'transaction', title: 'معاملة', sub: 'دخل / مصروف / تحويل' },
   { id: 'debt', title: 'دين', sub: 'سلفة ليك أو عليك' },
   { id: 'investment', title: 'صفقة استثمار', sub: 'شراء / بيع كريبتو' },

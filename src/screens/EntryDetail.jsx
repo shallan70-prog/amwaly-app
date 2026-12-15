@@ -3,21 +3,20 @@ import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
 import { money } from '../format.js'
 import { entryTitle, entryPlace } from '../entries.js'
-import { linkStyle, saveErrorText } from './add/ui.jsx'
+import { linkStyle, saveErrorText, OptionsGate } from './add/ui.jsx'
 import TransactionForm from './add/TransactionForm.jsx'
 import InvestmentForm from './add/InvestmentForm.jsx'
 import DebtForm from './add/DebtForm.jsx'
 
 function EditEntry({ entry, onBack, onDone }) {
-  const { data, loading, error } = useCachedLoader('formOptions', () => api.formOptions())
+  const options = useCachedLoader('formOptions', () => api.formOptions())
+  const Form = entry.kind === 'transaction' ? TransactionForm : entry.kind === 'investment' ? InvestmentForm : DebtForm
 
-  if (loading) return <div className="spinner" />
-  if (error || !data) return <div className="content"><div className="card">تعذّر التحميل: {error}</div></div>
-
-  const common = { opts: data, entry, onBack, onDone }
-  if (entry.kind === 'transaction') return <TransactionForm {...common} />
-  if (entry.kind === 'investment') return <InvestmentForm {...common} />
-  return <DebtForm {...common} />
+  return (
+    <OptionsGate options={options} title="تعديل" onBack={onBack}>
+      {(opts) => <Form opts={opts} entry={entry} onBack={onBack} onDone={onDone} />}
+    </OptionsGate>
+  )
 }
 
 function Line({ label, value }) {

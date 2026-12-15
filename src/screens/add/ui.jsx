@@ -1,5 +1,7 @@
-import React from 'react'
+import React, { createContext, useContext } from 'react'
 import { money } from '../../format.js'
+import Revalidating from '../../components/Revalidating.jsx'
+import StaleBanner from '../../components/StaleBanner.jsx'
 
 const STATUS_TEXT = {
   'Invalid conversion': 'راجع المبلغ المستلم',
@@ -103,7 +105,38 @@ export function DateField({ value, onChange }) {
   )
 }
 
+// What OptionsGate knows about the form's choices, shown at the top of the form.
+const OptionsState = createContext({ isRevalidating: false, staleError: '' })
+
+// A form needs its choices from the sheet: a spinner the first time, an error with a way
+// back, and the last saved choices (with "بيحدّث..." or the warning) after that.
+export function OptionsGate({ options, title, onBack, children }) {
+  const { data, loading, isRevalidating, error, staleError } = options
+
+  if (!data) {
+    return (
+      <>
+        <div className="topbar">
+          <h1>{title}</h1>
+          <button onClick={onBack} style={linkStyle}>رجوع</button>
+        </div>
+        <div className="content">
+          {loading || !error ? <div className="spinner" /> : <div className="card">تعذّر تحميل الخيارات: {error}</div>}
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <OptionsState.Provider value={{ isRevalidating, staleError }}>
+      {children(data)}
+    </OptionsState.Provider>
+  )
+}
+
 export function FormShell({ title, onBack, onSubmit, submitting, error, submitLabel, children }) {
+  const options = useContext(OptionsState)
+
   return (
     <>
       <div className="topbar">
@@ -111,6 +144,8 @@ export function FormShell({ title, onBack, onSubmit, submitting, error, submitLa
         <button onClick={onBack} style={linkStyle}>رجوع</button>
       </div>
       <div className="content">
+        <Revalidating on={options.isRevalidating} />
+        <StaleBanner error={options.staleError} />
         <div className="card">{children}</div>
         {error && <div className="neg" role="alert" style={{ margin: '4px 2px 10px' }}>{error}</div>}
         <button className="btn primary block" onClick={onSubmit} disabled={submitting}>
