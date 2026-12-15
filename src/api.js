@@ -44,6 +44,8 @@ async function call(action, payload = {}) {
 
 export const api = {
   summary: () => call('summary'),
+  // summary + portfolio + zakat in one answer; older servers answer unknown_action (see homeData.js).
+  home: () => call('home'),
   portfolio: () => call('portfolio'),
   zakat: () => call('zakat'),
   formOptions: () => call('formOptions'),

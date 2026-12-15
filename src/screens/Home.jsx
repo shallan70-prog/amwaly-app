@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
+import { loadHome } from '../homeData.js'
 import StaleBanner from '../components/StaleBanner.jsx'
 import Revalidating from '../components/Revalidating.jsx'
 import PriceWarnings from '../components/PriceWarnings.jsx'
@@ -37,7 +38,7 @@ function detailDepth() {
 }
 
 export default function Home({ showToast }) {
-  const { data, loading, isRevalidating, error, staleError, mutate, reload } = useCachedLoader('summary', () => api.summary())
+  const { data, loading, isRevalidating, error, staleError, mutate, reload } = useCachedLoader('summary', loadHome)
   const [refreshError, setRefreshError] = useState('')
   const [detail, setDetail] = useState(detailFromHistory)
   const [entry, setEntry] = useState(null)
