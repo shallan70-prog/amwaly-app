@@ -64,7 +64,14 @@ export default function App() {
   }
 
   if (addOpen) {
-    return <Add showToast={showToast} onClose={() => { setAddOpen(false); setDataKey((k) => k + 1) }} />
+    // The screens remount (and read the cache again) only when something was saved.
+    return (
+      <Add
+        showToast={showToast}
+        onClose={() => setAddOpen(false)}
+        onSaved={() => { setAddOpen(false); setDataKey((k) => k + 1) }}
+      />
+    )
   }
 
   return (

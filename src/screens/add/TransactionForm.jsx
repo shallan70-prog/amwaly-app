@@ -70,8 +70,8 @@ export default function TransactionForm({ opts, onBack, onDone, entry }) {
         cashFlowSource: showCashFlow ? cashFlow : undefined,
         notes, date
       }
-      await (entry ? api.updateEntry({ kind: 'transaction', id: entry.id, ...payload }) : api.addTransaction(payload))
-      onDone()
+      const res = await (entry ? api.updateEntry({ kind: 'transaction', id: entry.id, ...payload }) : api.addTransaction(payload))
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

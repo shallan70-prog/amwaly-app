@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { api } from '../../api.js'
 import { useCachedLoader } from '../../useCachedLoader.js'
-import { invalidate } from '../../cache.js'
+import { applyWriteResult } from '../../cache.js'
 import AddHub from './AddHub.jsx'
 import TransactionForm from './TransactionForm.jsx'
 import InvestmentForm from './InvestmentForm.jsx'
@@ -11,7 +11,7 @@ import ZakatForm from './ZakatForm.jsx'
 import EntryPlanForm from './EntryPlanForm.jsx'
 import DebtForm from './DebtForm.jsx'
 
-export default function Add({ onClose, showToast }) {
+export default function Add({ onClose, onSaved, showToast }) {
   const [view, setView] = useState('hub')
   const { data, loading, error } = useCachedLoader('formOptions', () => api.formOptions())
 
@@ -32,7 +32,7 @@ export default function Add({ onClose, showToast }) {
   const common = {
     opts: data,
     onBack: () => setView('hub'),
-    onDone: () => { invalidate(['summary', 'portfolio', 'zakat', 'history']); showToast('تم الحفظ ✓'); onClose() }
+    onDone: (res) => { applyWriteResult(res, ['portfolio', 'zakat', 'history']); showToast('تم الحفظ ✓'); onSaved() }
   }
 
   return (

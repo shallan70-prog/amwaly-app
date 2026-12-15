@@ -24,8 +24,8 @@ export default function InvestmentForm({ opts, onBack, onDone, entry }) {
     setBusy(true)
     try {
       const payload = { type, symbol, quote, price, quantity, fees, notes, date }
-      await (entry ? api.updateEntry({ kind: 'investment', id: entry.id, ...payload }) : api.addInvestmentTrade(payload))
-      onDone()
+      const res = await (entry ? api.updateEntry({ kind: 'investment', id: entry.id, ...payload }) : api.addInvestmentTrade(payload))
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

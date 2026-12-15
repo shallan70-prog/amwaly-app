@@ -32,15 +32,15 @@ export default function EntryDetail({ entry, onBack, onChanged }) {
   const [err, setErr] = useState('')
 
   if (editing) {
-    return <EditEntry entry={entry} onBack={() => setEditing(false)} onDone={() => onChanged('تم التعديل ✓')} />
+    return <EditEntry entry={entry} onBack={() => setEditing(false)} onDone={(res) => onChanged('تم التعديل ✓', res)} />
   }
 
   const remove = async () => {
     setErr('')
     setBusy(true)
     try {
-      await api.deleteEntry({ kind: entry.kind, id: entry.id })
-      onChanged('تم الحذف ✓')
+      const res = await api.deleteEntry({ kind: entry.kind, id: entry.id })
+      onChanged('تم الحذف ✓', res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

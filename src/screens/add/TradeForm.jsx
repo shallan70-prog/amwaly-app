@@ -21,8 +21,8 @@ export default function TradeForm({ opts, onBack, onDone }) {
     if (!entryPrice || !quantity) return setErr('اكتب سعر الدخول والكمية')
     setBusy(true)
     try {
-      await api.addTrade({ symbol, quote, setup, entryPrice, quantity, stopLoss, takeProfit, fees, notes })
-      onDone()
+      const res = await api.addTrade({ symbol, quote, setup, entryPrice, quantity, stopLoss, takeProfit, fees, notes })
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

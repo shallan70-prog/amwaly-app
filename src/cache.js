@@ -83,3 +83,15 @@ export function storeFetched(key, data, startedAt, startSeq) {
   setCached(key, data, startedAt)
   return 'fresh'
 }
+
+// What a save answered: a new server may send the fresh summary with it. Then that is kept
+// as current and only the other screens are refreshed; otherwise all of them are.
+export function applyWriteResult(res, otherKeys) {
+  if (res && res.summary) {
+    setCached('summary', res.summary)
+    markStale(otherKeys)
+    return true
+  }
+  markStale(['summary', ...otherKeys])
+  return false
+}

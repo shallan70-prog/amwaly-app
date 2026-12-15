@@ -4,7 +4,7 @@ import { useCachedLoader } from '../useCachedLoader.js'
 import StaleBanner from '../components/StaleBanner.jsx'
 import Revalidating from '../components/Revalidating.jsx'
 import PriceWarnings from '../components/PriceWarnings.jsx'
-import { invalidate } from '../cache.js'
+import { invalidate, applyWriteResult } from '../cache.js'
 import { money, usd, agoText } from '../format.js'
 import CurrencyDetail from './CurrencyDetail.jsx'
 import DebtsDetail from './DebtsDetail.jsx'
@@ -61,9 +61,10 @@ export default function Home({ showToast }) {
   }
   const closeDetail = () => window.history.back()
   const openEntry = (item) => { setEntry(item); openDetail(ENTRY_DETAIL) }
-  const entryChanged = (message) => {
-    invalidate(['portfolio', 'zakat', 'history'])
-    reload()
+  // The old numbers stay on screen with "بيحدّث..." until the new ones arrive.
+  const entryChanged = (message, res) => {
+    if (applyWriteResult(res, ['portfolio', 'zakat', 'history'])) mutate(res.summary)
+    else reload()
     showToast(message)
     closeDetail()
   }

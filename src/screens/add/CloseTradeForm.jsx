@@ -43,8 +43,8 @@ export default function CloseTradeForm({ onBack, onDone }) {
     if (q > trade.remaining + 1e-9) return setErr('الكمية أكبر من المتبقّى')
     setBusy(true)
     try {
-      await api.closeTrade({ tradeId: id, closedQuantity: qty, exitPrice, fees })
-      onDone()
+      const res = await api.closeTrade({ tradeId: id, closedQuantity: qty, exitPrice, fees })
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

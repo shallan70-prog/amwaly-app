@@ -15,8 +15,8 @@ export default function EntryPlanForm({ opts, onBack, onDone }) {
     if (!symbol) return setErr('اكتب العملة')
     setBusy(true)
     try {
-      await api.addEntryPlan({ symbol, capital, classification, sector })
-      onDone()
+      const res = await api.addEntryPlan({ symbol, capital, classification, sector })
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

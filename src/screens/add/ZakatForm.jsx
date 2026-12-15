@@ -28,11 +28,11 @@ export default function ZakatForm({ opts, onBack, onDone }) {
     if (!date) return setErr('اختر التاريخ')
     setBusy(true)
     try {
-      await api.addTransaction({
+      const res = await api.addTransaction({
         type: 'Expenses', account: 'Saving', subAccount: location,
         amount, currency, cashFlowSource: ZAKAT_SOURCE, notes, date
       })
-      onDone()
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)

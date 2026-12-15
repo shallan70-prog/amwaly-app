@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { api } from '../../api.js'
-import { getCached, invalidate } from '../../cache.js'
+import { getCached, isMarkedStale, markStale } from '../../cache.js'
 import { money } from '../../format.js'
 import { FormShell, Field, Select, NumberInput, TextInput, DateField, todayText, saveErrorText } from './ui.jsx'
 
@@ -62,8 +62,9 @@ export default function DebtForm({ opts, onBack, onDone, entry }) {
   const chosen = choices.find((d) => d.id === debtId) || null
 
   // Current balance with this person, from the already-loaded home summary (no request).
+  // Not shown when a save made that summary out of date.
   const summary = getCached('summary')
-  const known = summary && summary.data && summary.data.debts
+  const known = summary && !isMarkedStale(summary) && summary.data && summary.data.debts
     ? summary.data.debts.people.find((p) => sameName(p.name, person))
     : null
 
@@ -97,9 +98,9 @@ export default function DebtForm({ opts, onBack, onDone, entry }) {
         debtId: picksDebt ? debtId : undefined,
         notes, date
       }
-      await (entry ? api.updateEntry({ kind: 'debt', id: entry.id, ...payload }) : api.addDebt(payload))
-      invalidate(['formOptions'])
-      onDone()
+      const res = await (entry ? api.updateEntry({ kind: 'debt', id: entry.id, ...payload }) : api.addDebt(payload))
+      markStale(['formOptions'])
+      onDone(res)
     } catch (e) {
       setErr(saveErrorText(e))
       setBusy(false)
