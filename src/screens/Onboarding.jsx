@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { getConfig, setConfig, api } from '../api.js'
+import { setCached } from '../cache.js'
 
 export default function Onboarding({ onDone }) {
   const cfg = getConfig()
@@ -14,7 +15,8 @@ export default function Onboarding({ onDone }) {
     setBusy(true)
     setConfig(url, token)
     try {
-      await api.summary()
+      // The summary that proved the link works is kept, so Home opens on it at once.
+      setCached('summary', await api.summary())
       onDone()
     } catch (e) {
       setErr(e.message === 'unauthorized' ? 'المفتاح غير صحيح' : 'تعذّر الاتصال: ' + e.message)
