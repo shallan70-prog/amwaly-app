@@ -2,11 +2,12 @@ import React from 'react'
 import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
 import StaleBanner from '../components/StaleBanner.jsx'
+import Revalidating from '../components/Revalidating.jsx'
 import PriceWarnings from '../components/PriceWarnings.jsx'
 import { money, pct, signed, plClass, usd } from '../format.js'
 
 export default function Portfolio() {
-  const { data, loading, error, staleError } = useCachedLoader('portfolio', () => api.portfolio())
+  const { data, loading, isRevalidating, error, staleError } = useCachedLoader('portfolio', () => api.portfolio())
 
   return (
     <>
@@ -14,6 +15,7 @@ export default function Portfolio() {
       <div className="content">
         {loading && <div className="spinner" />}
         {error && <div className="card">تعذّر التحميل: {error}</div>}
+        <Revalidating on={isRevalidating} />
         <StaleBanner error={staleError} />
         {data && (
           <>

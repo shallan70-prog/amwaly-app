@@ -2,6 +2,7 @@ import React from 'react'
 import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
 import StaleBanner from '../components/StaleBanner.jsx'
+import Revalidating from '../components/Revalidating.jsx'
 import { money } from '../format.js'
 
 const ASSET_NAMES = {
@@ -20,7 +21,7 @@ const ASSET_NAMES = {
 }
 
 export default function Zakat() {
-  const { data, loading, error, staleError } = useCachedLoader('zakat', () => api.zakat())
+  const { data, loading, isRevalidating, error, staleError } = useCachedLoader('zakat', () => api.zakat())
   const hawls = (data && data.hawls) || []
   const open = hawls[hawls.length - 1]
 
@@ -30,6 +31,7 @@ export default function Zakat() {
       <div className="content">
         {loading && <div className="spinner" />}
         {error && <div className="card">تعذّر التحميل: {error}</div>}
+        <Revalidating on={isRevalidating} />
         <StaleBanner error={staleError} />
         {data && (
           <>

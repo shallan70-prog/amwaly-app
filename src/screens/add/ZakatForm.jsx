@@ -3,13 +3,14 @@ import { api } from '../../api.js'
 import { useCachedLoader } from '../../useCachedLoader.js'
 import { FormShell, Field, Select, NumberInput, TextInput, DateField, todayText, saveErrorText } from './ui.jsx'
 import { money } from '../../format.js'
+import Revalidating from '../../components/Revalidating.jsx'
 
 const ZAKAT_SOURCE = 'Zakat'
 
 // A zakat payment is an expense row with the Zakat source, so it leaves the balance and
 // shows in the history like any other operation.
 export default function ZakatForm({ opts, onBack, onDone }) {
-  const { data } = useCachedLoader('zakat', () => api.zakat())
+  const { data, isRevalidating } = useCachedLoader('zakat', () => api.zakat())
 
   const [location, setLocation] = useState('')
   const [currency, setCurrency] = useState('EGP')
@@ -42,6 +43,7 @@ export default function ZakatForm({ opts, onBack, onDone }) {
     <FormShell title="دفع زكاة" onBack={onBack} onSubmit={submit} submitting={busy} error={err} submitLabel="تسجيل الدفعة">
       {data && (
         <>
+          <Revalidating on={isRevalidating} />
           <div className="row"><span>المدفوع فى الحول الحالى</span><span className="tnums">{money(data.advancePaidEgp)} EGP</span></div>
           {data.oldRemainingEgp > 0 && (
             <div className="row"><span>متبقى من حول قديم</span><span className="tnums">{money(data.oldRemainingEgp)} EGP</span></div>
