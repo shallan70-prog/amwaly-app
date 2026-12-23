@@ -12,6 +12,7 @@ import Portfolio from './screens/Portfolio.jsx'
 import Zakat from './screens/Zakat.jsx'
 import Reports from './screens/Reports.jsx'
 import More from './screens/More.jsx'
+import Follow from './screens/Follow.jsx'
 import Lock from './screens/Lock.jsx'
 import Onboarding from './screens/Onboarding.jsx'
 import Add from './screens/add/Add.jsx'
@@ -83,11 +84,13 @@ export default function App() {
 
   return (
     <div className="app">
-      {tab === 'home' && <Home key={dataKey} showToast={showToast} />}
+      {tab === 'home' && <Home key={dataKey} showToast={showToast} setTab={setTab} />}
       {tab === 'portfolio' && <Portfolio key={dataKey} showToast={showToast} />}
       {tab === 'zakat' && <Zakat key={dataKey} showToast={showToast} />}
       {tab === 'reports' && <Reports key={dataKey} showToast={showToast} />}
       {tab === 'more' && <More showToast={showToast} setTab={setTab} onReset={() => setConfigured(false)} />}
+
+      {tab === 'follow' && <Follow key={dataKey} showToast={showToast} onBack={() => setTab('home')} />}
 
       <BottomNav tab={tab} setTab={setTab} onAdd={() => setAddOpen(true)} />
       {toast && <div className="toast">{toast}</div>}

@@ -3,6 +3,7 @@ import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
 import StaleBanner from '../components/StaleBanner.jsx'
 import Revalidating from '../components/Revalidating.jsx'
+import Insights from './Insights.jsx'
 
 const REPORTS = [
   { id: 'Monthly Cash Flow', name: 'التدفّق الشهرى' },
@@ -10,6 +11,8 @@ const REPORTS = [
   { id: 'Trading Stats', name: 'إحصائيات التداول' },
   { id: 'Closed Trades by Period', name: 'الصفقات المغلقة' }
 ]
+
+const VIEWS = [['tables', 'تقارير'], ['wealth', 'ثروتى'], ['income', 'الدخل والمصاريف'], ['forecast', 'التوقعات']]
 
 function formatReportCell(report, row, column) {
   const value = row[column]
@@ -27,14 +30,28 @@ function formatReportCell(report, row, column) {
 }
 
 export default function Reports() {
+  const [view, setView] = useState('tables')
+
+  return (
+    <>
+      <div className="topbar"><h1>التقارير</h1></div>
+      <div className="content">
+        <div className="chips" style={{ flexWrap: 'wrap' }}>
+          {VIEWS.map(([id, name]) => <button key={id} className={view === id ? 'on' : ''} onClick={() => setView(id)}>{name}</button>)}
+        </div>
+        {view === 'tables' ? <Tables /> : <Insights view={view} />}
+      </div>
+    </>
+  )
+}
+
+function Tables() {
   const [sel, setSel] = useState(REPORTS[0].id)
   const { data, loading, isRevalidating, error, staleError } = useCachedLoader('report_' + sel, () => api.report(sel))
   const report = data && data.report
 
   return (
     <>
-      <div className="topbar"><h1>التقارير</h1></div>
-      <div className="content">
         <select className="input" value={sel} onChange={(e) => setSel(e.target.value)}>
           {REPORTS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
@@ -73,7 +90,6 @@ export default function Reports() {
             {report.rows.length === 0 && <div className="muted" style={{ padding: 8 }}>لا توجد بيانات للفترة.</div>}
           </div>
         )}
-      </div>
     </>
   )
 }

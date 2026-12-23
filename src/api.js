@@ -87,6 +87,10 @@ export const api = {
   addEntryPlan: (payload) => call('addEntryPlan', payload),
   addDebt: (payload) => call('addDebt', payload),
   history: () => call('history'),
+  followUp: () => call('followUp'),
+  addPlanning: (payload) => call('addPlanning', payload),
+  updatePlanning: (payload) => call('updatePlanning', payload),
+  deletePlanning: (payload) => call('deletePlanning', payload),
   updateEntry: (payload) => call('updateEntry', payload),
   deleteEntry: (payload) => call('deleteEntry', payload)
 }

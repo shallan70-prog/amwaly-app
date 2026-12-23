@@ -39,6 +39,7 @@ export default function More({ showToast, onReset, setTab }) {
       <div className="content">
         <button className="btn primary block" onClick={fullRefresh}>↻ تحديث كل البيانات</button>
         <button className="btn block" onClick={() => setTab('reports')}>📊 التقارير</button>
+        <button className="btn block" onClick={() => setTab('follow')}>📌 متابعة: الودايع والالتزامات والأهداف</button>
 
         <div className="card" style={{ marginTop: 14 }}>
           <div className="section-title">قفل التطبيق</div>

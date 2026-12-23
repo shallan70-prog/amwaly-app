@@ -12,6 +12,7 @@ import DebtsDetail from './DebtsDetail.jsx'
 import History from './History.jsx'
 import EntryDetail from './EntryDetail.jsx'
 import EntryRow from '../components/EntryRow.jsx'
+import FollowCard from '../components/FollowCard.jsx'
 
 const FIAT_ROWS = [
   { code: 'EGP', label: 'جنيه', decimals: 0 },
@@ -37,7 +38,7 @@ function detailDepth() {
   return (s && s.amwalyDepth) || 0
 }
 
-export default function Home({ showToast }) {
+export default function Home({ showToast, setTab }) {
   const { data, loading, isRevalidating, error, staleError, mutate, reload } = useCachedLoader('summary', loadHome)
   const [refreshError, setRefreshError] = useState('')
   const [detail, setDetail] = useState(detailFromHistory)
@@ -213,6 +214,8 @@ export default function Home({ showToast }) {
                 ))}
               </div>
             )}
+
+            <FollowCard onOpen={() => setTab('follow')} />
 
             {data.recent && (
               <div className="card">
