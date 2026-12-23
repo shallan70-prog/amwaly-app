@@ -1,6 +1,5 @@
 import React, { useState, useCallback, useEffect } from 'react'
 import { isConfigured } from './api.js'
-import { clearAllCached } from './cache.js'
 import { prefetch } from './useCachedLoader.js'
 import { loadHome } from './homeData.js'
 import {
@@ -64,7 +63,7 @@ export default function App() {
   }, [configured, locked, lockKey])
 
   if (!configured) {
-    return <Onboarding onDone={() => { setConfigured(true); setLocked(lockEnabled()) }} />
+    return <Onboarding onCancel={isConfigured() ? () => setConfigured(true) : undefined} onDone={() => { setConfigured(true); setLocked(lockEnabled()) }} />
   }
 
   if (locked) {
@@ -88,7 +87,7 @@ export default function App() {
       {tab === 'portfolio' && <Portfolio key={dataKey} showToast={showToast} />}
       {tab === 'zakat' && <Zakat key={dataKey} showToast={showToast} />}
       {tab === 'reports' && <Reports key={dataKey} showToast={showToast} />}
-      {tab === 'more' && <More showToast={showToast} setTab={setTab} onReset={() => { clearAllCached(); setConfigured(false) }} />}
+      {tab === 'more' && <More showToast={showToast} setTab={setTab} onReset={() => setConfigured(false)} />}
 
       <BottomNav tab={tab} setTab={setTab} onAdd={() => setAddOpen(true)} />
       {toast && <div className="toast">{toast}</div>}

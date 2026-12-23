@@ -57,7 +57,7 @@ export default function DebtForm({ opts, onBack, onDone, entry }) {
   const choices = picksDebt ? opts.openDebts.filter((d) => d.type === SETTLES[type]) : []
   // An edited payment's own debt can be fully paid by it, so keep it in the list.
   if (picksDebt && entry && r.debtId && !choices.some((d) => d.id === r.debtId)) {
-    choices.push({ id: r.debtId, person: r.person, currency: r.currency, remaining: null, label: r.forDebt || r.person })
+    choices.push({ id: r.debtId, person: r.person, currency: r.currency, remaining: 0, label: r.forDebt || r.person })
   }
   const chosen = choices.find((d) => d.id === debtId) || null
 
@@ -82,8 +82,8 @@ export default function DebtForm({ opts, onBack, onDone, entry }) {
     if (picksDebt && !chosen) return setErr('اختر الدين')
     if (!person.trim()) return setErr('اكتب اسم الشخص')
     if (!(Number(amount) > 0)) return setErr('اكتب المبلغ')
-    if (chosen && chosen.remaining != null && Number(amount) > chosen.remaining) {
-      return setErr(`المبلغ أكبر من الباقى فى الدين ده (الباقى ${money(chosen.remaining, 2)} ${chosen.currency})`)
+    if (chosen && chosen.remaining != null && Number(amount) > (chosen.remaining + (entry && chosen.id === r.debtId ? Number(r.amount) : 0))) {
+      return setErr(`المبلغ أكبر من الباقى فى الدين ده (الباقى ${money(chosen.remaining + (entry && chosen.id === r.debtId ? Number(r.amount) : 0), 2)} ${chosen.currency})`)
     }
     if (!currency) return setErr('اختر العملة')
     if (!location) return setErr('اختر الخزنة')
@@ -134,7 +134,7 @@ export default function DebtForm({ opts, onBack, onDone, entry }) {
                 <option value="">{choices.length ? 'اختر...' : 'مفيش ديون مفتوحة من النوع ده'}</option>
                 {choices.map((d) => (
                   <option key={d.id} value={d.id}>
-                    {d.remaining == null ? d.label : `${d.person} — فاضل ${money(d.remaining, 2)} ${d.currency}`}
+                    {d.remaining == null ? d.label : `${d.label || d.person} — فاضل ${money(d.remaining, 2)} ${d.currency}`}
                   </option>
                 ))}
               </select>

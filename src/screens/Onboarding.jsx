@@ -1,8 +1,8 @@
 import React, { useState } from 'react'
-import { getConfig, setConfig, api } from '../api.js'
-import { setCached } from '../cache.js'
+import { getConfig, setConfig, call } from '../api.js'
+import { clearAllCached, setCached } from '../cache.js'
 
-export default function Onboarding({ onDone }) {
+export default function Onboarding({ onDone, onCancel }) {
   const cfg = getConfig()
   const [url, setUrl] = useState(cfg.url)
   const [token, setToken] = useState(cfg.token)
@@ -13,10 +13,12 @@ export default function Onboarding({ onDone }) {
     setErr('')
     if (!url.trim() || !token.trim()) { setErr('اكتب الرابط والمفتاح'); return }
     setBusy(true)
-    setConfig(url, token)
     try {
       // The summary that proved the link works is kept, so Home opens on it at once.
-      setCached('summary', await api.summary())
+      const summary = await call('summary', {}, { url: url.trim(), token: token.trim() })
+      if (url.trim() !== cfg.url || token.trim() !== cfg.token) clearAllCached()
+      setConfig(url, token)
+      setCached('summary', summary)
       onDone()
     } catch (e) {
       setErr(e.message === 'unauthorized' ? 'المفتاح غير صحيح' : 'تعذّر الاتصال: ' + e.message)
@@ -43,6 +45,7 @@ export default function Onboarding({ onDone }) {
           <button className="btn primary" onClick={connect} disabled={busy}>
             {busy ? 'بيتصل...' : 'اتصال'}
           </button>
+          {onCancel && <button className="btn" onClick={onCancel} disabled={busy}>رجوع</button>}
         </div>
         <div className="muted" style={{ fontSize: 11, textAlign: 'center' }}>
           المفتاح من قائمة أموالى ← إعدادات وصيانة ← Mobile API Token فى الشيت

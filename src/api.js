@@ -24,16 +24,43 @@ export function isConfigured() {
 
 // Every call is a POST so the token never appears in a URL. JSON goes as text/plain
 // to avoid a CORS preflight on Apps Script.
-async function call(action, payload = {}) {
-  const { url, token } = getConfig()
+export async function call(action, payload = {}, config = getConfig()) {
+  const { url, token } = config
   if (!url || !token) throw new Error('not_configured')
+  for (const field of ['amount', 'amountTo', 'entryPrice', 'exitPrice', 'price', 'quantity', 'closedQuantity', 'fees', 'stopLoss', 'takeProfit', 'capital']) {
+    const value = payload[field]
+    if (value != null && value !== '' && (!/^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(String(value).trim()) || !Number.isFinite(Number(value)))) {
+      throw new Error('اكتب الرقم كامل، زي ١٢٫٥٠، من غير فواصل آلاف')
+    }
+  }
+  let pendingKey, requestId
+  if (/^(add|update|delete|close)/.test(action)) {
+    const input = new TextEncoder().encode(JSON.stringify([url, action, payload]))
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input))
+    pendingKey = 'amwaly_pending_' + Array.from(digest, n => n.toString(16).padStart(2, '0')).join('')
+    requestId = localStorage.getItem(pendingKey) || crypto.randomUUID()
+    localStorage.setItem(pendingKey, requestId)
+  }
   const res = await fetch(url, {
     method: 'POST',
     redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action, token, ...payload })
+    body: JSON.stringify({ action, token, ...payload, requestId })
   })
   const data = await res.json()
+  if (pendingKey && (data.ok || data.retrySafe === true)) localStorage.removeItem(pendingKey)
+  // The server answers a resent request from its receipt. Only the user knows whether it was a
+  // resend or a second, identical entry.
+  if (pendingKey && data.ok && data.duplicate) {
+    if (window.confirm('العملية دي اتسجلت قبل كده، وماتسجلتش تانى.\nلو دى عملية جديدة مطابقة ليها، دوس موافق عشان تتسجل.')) {
+      return call(action, payload, config)
+    }
+  }
+  if (pendingKey && data.needsReview &&
+      window.confirm(data.error + '\nلو راجعت السجل وملقتهاش، دوس موافق عشان تتسجل من جديد.')) {
+    localStorage.removeItem(pendingKey)
+    return call(action, payload, config)
+  }
   if (!data.ok) {
     const err = new Error(data.error || 'request_failed')
     err.data = data

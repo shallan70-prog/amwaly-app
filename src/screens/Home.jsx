@@ -5,7 +5,7 @@ import { loadHome } from '../homeData.js'
 import StaleBanner from '../components/StaleBanner.jsx'
 import Revalidating from '../components/Revalidating.jsx'
 import PriceWarnings from '../components/PriceWarnings.jsx'
-import { invalidate, applyWriteResult } from '../cache.js'
+import { applyFullRefresh, applyWriteResult } from '../cache.js'
 import { money, usd, agoText } from '../format.js'
 import CurrencyDetail from './CurrencyDetail.jsx'
 import DebtsDetail from './DebtsDetail.jsx'
@@ -76,7 +76,7 @@ export default function Home({ showToast }) {
       const s = await api.refresh()
       mutate(s)
       setRefreshError('')
-      invalidate(['portfolio', 'zakat'])
+      applyFullRefresh(s)
       showToast('تم التحديث')
     } catch (e) {
       if (e.message === 'busy_try_again') {

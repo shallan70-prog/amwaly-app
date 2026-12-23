@@ -28,7 +28,7 @@ export default function TransactionForm({ opts, onBack, onDone, entry }) {
   const betweenSavings = isTransfer && account === 'Saving' && transferTo === 'Saving'
   const assetFrom = assetOf(account, subAccount)
   const assetTo = (betweenSavings && toCurrency) || assetOf(transferTo, toSubAccount)
-  const showAmountTo = isTransfer && account && transferTo && subAccount && toSubAccount && assetFrom !== assetTo
+  const showAmountTo = isTransfer && account && transferTo && subAccount && toSubAccount && (assetFrom !== assetTo || (entry && r.amountTo !== "" && r.amountTo != null))
   const showCashFlow = !isTransfer && !!account
 
   // Shown as the larger side, the way a rate is usually read: 1 USD = 56 EGP.

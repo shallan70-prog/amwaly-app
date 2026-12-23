@@ -73,7 +73,7 @@ export function NumberInput({ value, onChange, placeholder }) {
     <input
       className="input" inputMode="decimal" dir="ltr" value={value}
       placeholder={placeholder || ''}
-      onChange={(e) => onChange(e.target.value.replace(/[^\d.\-]/g, ''))}
+      onChange={(e) => onChange(e.target.value.replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 1632)).replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 1776)).replace(/٫/g, '.'))}
     />
   )
 }

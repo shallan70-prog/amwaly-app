@@ -11,6 +11,21 @@ const REPORTS = [
   { id: 'Closed Trades by Period', name: 'الصفقات المغلقة' }
 ]
 
+function formatReportCell(report, row, column) {
+  const value = row[column]
+  const format = report.numberFormats?.find(rule => column + 1 >= rule.column && column + 1 < rule.column + (rule.columns || 1))
+  if (format?.format.startsWith('yyyy') && value) {
+    const date = new Date(value)
+    if (Number.isFinite(date.getTime())) return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  }
+  if (typeof value !== 'number') return String(value ?? '')
+  const metricPercent = column === 1 && (String(row[0]).endsWith('%') || row[0] === 'Win Rate')
+  if (metricPercent || format?.format.includes('%')) {
+    return new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 }).format(value)
+  }
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: format?.format.includes('00000000') ? 8 : 2 }).format(value)
+}
+
 export default function Reports() {
   const [sel, setSel] = useState(REPORTS[0].id)
   const { data, loading, isRevalidating, error, staleError } = useCachedLoader('report_' + sel, () => api.report(sel))
@@ -42,14 +57,14 @@ export default function Reports() {
                 {report.rows.map((row, ri) => (
                   <tr key={ri}>
                     {row.map((cell, ci) => (
-                      <td key={ci} className="tnums" style={{ padding: '6px 8px', borderBottom: '0.5px solid var(--border)' }}>{String(cell)}</td>
+                      <td key={ci} className="tnums" style={{ padding: '6px 8px', borderBottom: '0.5px solid var(--border)' }}>{formatReportCell(report, row, ci)}</td>
                     ))}
                   </tr>
                 ))}
                 {(report.summaryRows || []).map((row, ri) => (
                   <tr key={'s' + ri} style={{ fontWeight: 600 }}>
                     {row.map((cell, ci) => (
-                      <td key={ci} className="tnums" style={{ padding: '6px 8px' }}>{String(cell)}</td>
+                      <td key={ci} className="tnums" style={{ padding: '6px 8px' }}>{formatReportCell(report, row, ci)}</td>
                     ))}
                   </tr>
                 ))}

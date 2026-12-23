@@ -55,7 +55,7 @@ export default function Zakat() {
                 <div className="row"><span>إجمالى فلوسك</span><span className="tnums">{money(data.wealthEgp)}</span></div>
                 <div className="row"><span>نصاب الفضة (595 جرام)</span><span className="tnums">{money(data.nisabEgp)}</span></div>
                 <div className="row"><span>سعر جرام الفضة</span><span className="tnums">{money(data.silverGramEgp, 2)}</span></div>
-                <div className="row"><span>الوضع</span><span className={data.belowNisab ? 'muted' : 'pos'}>{data.belowNisab ? 'أقل من النصاب' : 'وصلت النصاب'}</span></div>
+                <div className="row"><span>الوضع</span><span className={data.belowNisab ? 'muted' : 'pos'}>{data.belowNisab === null || !(data.nisabEgp > 0) ? 'تعذّر حساب النصاب' : data.belowNisab ? 'أقل من النصاب' : 'وصلت النصاب'}</span></div>
               </div>
             )}
 

@@ -3,6 +3,7 @@ const money2 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 const pct1 = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
 
 export function money(n, decimals = 0) {
+  if (n === null) return "غير متاح"
   const v = Number(n) || 0
   return decimals === 0 ? money0.format(v) : money2.format(v)
 }
