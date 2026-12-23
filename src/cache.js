@@ -86,7 +86,7 @@ export function storeFetched(key, data, startedAt, startSeq) {
 
 // What a save answered: a new server may send the fresh summary with it. Then that is kept
 // as current and only the other screens are refreshed; otherwise all of them are.
-const REPORT_KEYS = ['Monthly Cash Flow', 'Investment Profit Stats', 'Trading Stats', 'Closed Trades by Period'].map(name => 'report_' + name).concat('followUp')
+const REPORT_KEYS = ['Monthly Cash Flow', 'Investment Profit Stats', 'Trading Stats', 'Closed Trades by Period'].map(name => 'report_' + name).concat('followUp', 'salary')
 
 export function applyFullRefresh(summary) {
   return applyWriteResult({ summary }, ['portfolio', 'zakat', 'history', 'formOptions'])

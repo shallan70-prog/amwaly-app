@@ -13,6 +13,7 @@ import Zakat from './screens/Zakat.jsx'
 import Reports from './screens/Reports.jsx'
 import More from './screens/More.jsx'
 import Follow from './screens/Follow.jsx'
+import Salary from './screens/Salary.jsx'
 import Lock from './screens/Lock.jsx'
 import Onboarding from './screens/Onboarding.jsx'
 import Add from './screens/add/Add.jsx'
@@ -91,6 +92,8 @@ export default function App() {
       {tab === 'more' && <More showToast={showToast} setTab={setTab} onReset={() => setConfigured(false)} />}
 
       {tab === 'follow' && <Follow key={dataKey} showToast={showToast} onBack={() => setTab('home')} />}
+
+      {tab === 'salary' && <Salary key={dataKey} showToast={showToast} onBack={() => setTab('more')} />}
 
       <BottomNav tab={tab} setTab={setTab} onAdd={() => setAddOpen(true)} />
       {toast && <div className="toast">{toast}</div>}

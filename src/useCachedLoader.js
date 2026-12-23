@@ -9,7 +9,8 @@ const STALE_MS = {
   portfolio: 180000,
   zakat: 180000,
   history: 180000,
-  followUp: 180000
+  followUp: 180000,
+  salary: 60000
 }
 const REPORT_STALE_MS = 180000
 const DEFAULT_STALE_MS = 30000
