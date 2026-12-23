@@ -134,6 +134,8 @@ body {
   cursor: pointer;
 }
 .btn:active { transform: scale(0.99); }
+button:disabled { opacity: 0.55; cursor: default !important; }
+.btn:disabled:active { transform: none; }
 .btn.primary { background: var(--info); color: #fff; border-color: var(--info); }
 .btn.block { margin-top: 8px; }
 .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }

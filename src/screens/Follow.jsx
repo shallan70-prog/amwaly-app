@@ -111,7 +111,7 @@ function ItemForm({ type, data, item, id, onChange, onSave, onCancel, saving }) 
 }
 
 export default function Follow({ showToast, onBack }) {
-  const { data, loading, isRevalidating, error, staleError, reload } = useCachedLoader(FOLLOW_KEY, loadFollow)
+  const { data, loading, isRevalidating, error, staleError, mutate, reload } = useCachedLoader(FOLLOW_KEY, loadFollow)
   const [type, setType] = useState('deposit')
   const [form, setForm] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -123,11 +123,12 @@ export default function Follow({ showToast, onBack }) {
     setSaving(true)
     setFailure('')
     try {
-      await api[action](payload)
+      const res = await api[action](payload)
       showToast(message)
       setForm(null)
       markStale([FOLLOW_KEY])
-      reload()
+      if (res.follow) mutate(res.follow)
+      else reload()
     } catch (e) {
       setFailure(e.message === 'busy_try_again' ? 'النظام مشغول، جرّب تانى بعد ثوانى'
         : e.message === 'entry_not_found' ? 'البند ده مش موجود. حدّث الشاشة' : e.message)
