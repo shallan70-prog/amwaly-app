@@ -24,6 +24,8 @@ export default function Zakat() {
   const { data, loading, isRevalidating, error, staleError } = useCachedLoader('zakat', () => api.zakat())
   const hawls = (data && data.hawls) || []
   const open = hawls[hawls.length - 1]
+  // A settled closed hawl is listed in the sheet's report center, not here.
+  const listed = hawls.filter((h) => h === open || !(h.remaining <= 0.005))
 
   return (
     <>
@@ -84,13 +86,13 @@ export default function Zakat() {
                 ))}
             </div>
 
-            {hawls.length > 0 && (
+            {listed.length > 0 && (
               <div className="card">
-                <div className="section-title">سجل الزكاة كل سنة</div>
+                <div className="section-title">سجل الزكاة</div>
                 <div className="row" style={{ color: 'var(--text-3)', fontSize: 11 }}>
                   <span>الحول</span><span>الزكاة</span><span>المدفوع</span><span>الحالة</span>
                 </div>
-                {hawls.slice().reverse().map((h) => (
+                {listed.slice().reverse().map((h) => (
                   <div className="row" key={h.label}>
                     <span className="tnums">{h.label}</span>
                     <span className="tnums">{money(h.due)}</span>
