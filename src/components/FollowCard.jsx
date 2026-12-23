@@ -2,11 +2,12 @@ import React from 'react'
 import { useCachedLoader } from '../useCachedLoader.js'
 import StaleBanner from './StaleBanner.jsx'
 import { money } from '../format.js'
-import { FOLLOW_KEY, loadFollow, availableAfterDeposits } from '../followData.js'
+import { FOLLOW_KEY, availableAfterDeposits } from '../followData.js'
+import { loadHomeFollow } from '../homeData.js'
 
 // The home screen's short view of what is coming: gold value, free money, dues and deposits.
 export default function FollowCard({ onOpen }) {
-  const { data, staleError } = useCachedLoader(FOLLOW_KEY, loadFollow)
+  const { data, staleError } = useCachedLoader(FOLLOW_KEY, loadHomeFollow)
   if (!data) return null
 
   const ending = data.deposits.filter((d) => d.daysLeft <= 30)

@@ -17,12 +17,15 @@ export function usd(n, decimals = 2) {
   return '$' + money(n, decimals)
 }
 
+const priceFormats = {}
+
 // Smart price formatting: small crypto prices need more decimals.
 export function price(n) {
   const v = Number(n) || 0
   const abs = Math.abs(v)
   const decimals = abs >= 100 ? 2 : abs >= 1 ? 3 : abs >= 0.01 ? 4 : 6
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: decimals }).format(v)
+  if (!priceFormats[decimals]) priceFormats[decimals] = new Intl.NumberFormat('en-US', { maximumFractionDigits: decimals })
+  return priceFormats[decimals].format(v)
 }
 
 function arabicCount(n, one, two, few, many) {

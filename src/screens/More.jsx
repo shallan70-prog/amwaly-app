@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { applyFullRefresh } from '../cache.js'
-import { api } from '../api.js'
+import { useFullRefresh } from '../useFullRefresh.js'
 import {
   lockEnabled, hasPin, setPin, clearLock,
   biometricSupported, biometricEnabled, registerBiometric, markUnlocked
@@ -13,11 +12,7 @@ export default function More({ showToast, onReset, setTab }) {
 
   useEffect(() => { biometricSupported().then(setBioOk) }, [])
 
-  const fullRefresh = async () => {
-    showToast('بيحدّث كل البيانات...')
-    try { applyFullRefresh(await api.refresh()); showToast('تم التحديث الكامل') }
-    catch (e) { showToast(e.message === 'busy_try_again' ? 'التحديث التلقائى شغال دلوقتى، جرّب تانى بعد شوية' : 'فشل: ' + e.message) }
-  }
+  const { refreshing, refresh } = useFullRefresh(showToast)
 
   const savePin = async () => {
     if (!/^\d{4,6}$/.test(pinInput)) { showToast('الرقم 4 لـ 6 أرقام'); return }
@@ -37,7 +32,7 @@ export default function More({ showToast, onReset, setTab }) {
     <>
       <div className="topbar"><h1>المزيد</h1></div>
       <div className="content">
-        <button className="btn primary block" onClick={fullRefresh}>↻ تحديث كل البيانات</button>
+        <button className="btn primary block" onClick={refresh} disabled={refreshing}>{refreshing ? 'بيحدّث كل البيانات...' : '↻ تحديث كل البيانات'}</button>
         <button className="btn block" onClick={() => setTab('reports')}>📊 التقارير</button>
         <button className="btn block" onClick={() => setTab('salary')}>💵 الراتب</button>
         <button className="btn block" onClick={() => setTab('follow')}>📌 متابعة: الودايع والالتزامات والأهداف</button>

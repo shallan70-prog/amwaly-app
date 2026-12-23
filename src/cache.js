@@ -84,21 +84,28 @@ export function storeFetched(key, data, startedAt, startSeq) {
   return 'fresh'
 }
 
-// What a save answered: a new server may send the fresh summary with it. Then that is kept
-// as current and only the other screens are refreshed; otherwise all of them are.
+// What a save answered: the server may send the fresh summary and follow-up with it. Those are
+// kept as current and only the other screens are refreshed; otherwise all of them are.
 const REPORT_KEYS = ['Monthly Cash Flow', 'Investment Profit Stats', 'Trading Stats', 'Closed Trades by Period'].map(name => 'report_' + name).concat('followUp', 'salary')
 
-export function applyFullRefresh(summary) {
-  return applyWriteResult({ summary }, ['portfolio', 'zakat', 'history', 'formOptions'])
+// Keeps what a full refresh (sent at startSeq, see nextSeq) answered and returns its summary.
+// After a save or a reset that came meanwhile the answer may be the older one: returns null,
+// and the screens ask again.
+export function applyFullRefresh(answer, startSeq) {
+  const keys = ['portfolio', 'zakat', 'history', 'formOptions']
+  if (outdatedSince('portfolio', startSeq)) {
+    applyWriteResult(null, keys)
+    return null
+  }
+  const { follow, ...summary } = answer
+  applyWriteResult({ summary, follow }, keys)
+  return summary
 }
 
 export function applyWriteResult(res, otherKeys) {
-  otherKeys = [...new Set([...otherKeys, ...REPORT_KEYS])]
-  if (res && res.summary) {
-    setCached('summary', res.summary)
-    markStale(otherKeys)
-    return true
-  }
-  markStale(['summary', ...otherKeys])
-  return false
+  const hasSummary = !!(res && res.summary)
+  markStale([...new Set([...otherKeys, ...REPORT_KEYS, ...(hasSummary ? [] : ['summary'])])])
+  if (hasSummary) setCached('summary', res.summary)
+  if (res && res.follow) setCached('followUp', res.follow)
+  return hasSummary
 }

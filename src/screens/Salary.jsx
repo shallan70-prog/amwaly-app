@@ -65,13 +65,13 @@ function Settle({ data, month: m, send, saving, onDone }) {
         </select>
       </Field>
       <div className="muted" style={{ marginBottom: 10 }}>{result}</div>
-      <button className="btn primary block" disabled={saving} onClick={save}>{closed ? 'احفظ التعديل' : 'سوّى واقفل'}</button>
+      <button className="btn primary block" disabled={saving} onClick={save}>{saving ? 'بيحفظ...' : closed ? 'احفظ التعديل' : 'سوّى واقفل'}</button>
       <button className="btn block" disabled={saving} onClick={onDone}>إلغاء</button>
     </div>
   )
 }
 
-function Month({ data, send, saving }) {
+function Month({ data, send, saving, current }) {
   const [settling, setSettling] = useState('')
   const m = data.current
   const form = (month) => <Settle data={data} month={month} send={send} saving={saving} onDone={() => setSettling('')} />
@@ -81,7 +81,7 @@ function Month({ data, send, saving }) {
         <div className="card" key={o.month}>
           <div className="section-title">{o.month} مستنى التسوية</div>
           <Line label="المفروض فاضل" value={money(o.left, 2)} />
-          <button className="btn primary block" onClick={() => setSettling(o.month)}>سوّى الشهر</button>
+          <button className="btn primary block" disabled={!current} onClick={() => setSettling(o.month)}>سوّى الشهر</button>
         </div>
       )))}
       <div className="card">
@@ -105,8 +105,8 @@ function Month({ data, send, saving }) {
           {data.averages[item.id] !== undefined && <Line label="متوسط 3 شهور" value={money(data.averages[item.id])} />}
         </div>
       ))}
-      <button className="btn block" disabled={saving} onClick={() => send('run', {})}>تحديث من السجل</button>
-      {m.trial && (settling === m.month ? form(m) : <button className="btn block" onClick={() => setSettling(m.month)}>جرّب التسوية</button>)}
+      <button className="btn block" disabled={saving} onClick={() => send('run', {})}>{saving ? 'بيحدّث...' : 'تحديث من السجل'}</button>
+      {m.trial && (settling === m.month ? form(m) : <button className="btn block" disabled={!current} onClick={() => setSettling(m.month)}>جرّب التسوية</button>)}
     </>
   )
 }
@@ -153,7 +153,7 @@ function Settings({ data, send, saving }) {
   )
 }
 
-function Closed({ data, send, saving }) {
+function Closed({ data, send, saving, current }) {
   const [edit, setEdit] = useState('')
 
   if (data.closed.length === 0) return <div className="card muted">مفيش شهور مقفولة لسه.</div>
@@ -170,13 +170,13 @@ function Closed({ data, send, saving }) {
         <Line label="المصروف" value={money(m.spent, 2)} />
         <Line label="الفاضل" value={money(m.left, 2)} className={m.left < 0 ? 'neg' : 'pos'} />
         <Line label="اللى اتسجل" value={m.recorded ? signed(m.recorded) + ' · ' + m.bank : '—'} />
-        <button style={linkStyle} onClick={() => setEdit(m.month)}>تعديل</button>
+        <button style={linkStyle} disabled={!current} onClick={() => setEdit(m.month)}>تعديل</button>
       </div>
     )))
 }
 
 export default function Salary({ showToast, onBack }) {
-  const { data, loading, isRevalidating, error, staleError, reload } = useCachedLoader('salary', loadSalary)
+  const { data, loading, isRevalidating, error, staleError, mutate, reload } = useCachedLoader('salary', loadSalary)
   const [tab, setTab] = useState('month')
   const [saving, setSaving] = useState(false)
   const [failure, setFailure] = useState('')
@@ -187,10 +187,11 @@ export default function Salary({ showToast, onBack }) {
     setFailure('')
     let done = false
     try {
-      await api.updateSalary({ op, input })
+      const res = await api.updateSalary({ op, input })
       // Closing or fixing a month can write a transaction, so every screen is out of date.
       applyWriteResult(null, ['portfolio', 'zakat', 'history', 'salary'])
-      await reload()
+      if (res.data) mutate(res.data)
+      else await reload()
       setVersion((v) => v + 1)
       showToast('تم')
       done = true
@@ -201,6 +202,8 @@ export default function Salary({ showToast, onBack }) {
     return done
   }
 
+  // A form copies the numbers it opens on, so it waits for the current ones.
+  const current = !isRevalidating && !staleError
   const View = { month: Month, settings: Settings, closed: Closed }[tab]
 
   return (
@@ -219,7 +222,9 @@ export default function Salary({ showToast, onBack }) {
         <StaleBanner error={staleError} />
         {failure && <div className="neg" role="alert" style={{ margin: '4px 2px 10px' }}>{failure}</div>}
         {data && !data.ready && <div className="card muted">نظام الراتب لسه مابدأش. شغله من قايمة أموالى فى الشيت.</div>}
-        {data && data.ready && <View key={tab + version} data={data} send={send} saving={saving} />}
+        {data && staleError && !isRevalidating && <button className="btn block" onClick={reload}>جرّب تانى</button>}
+        {data && data.ready && (tab !== 'settings' || current) &&
+          <View key={tab + version} data={data} send={send} saving={saving} current={current} />}
       </div>
     </>
   )

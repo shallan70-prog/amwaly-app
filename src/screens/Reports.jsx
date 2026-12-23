@@ -14,19 +14,25 @@ const REPORTS = [
 
 const VIEWS = [['tables', 'تقارير'], ['wealth', 'ثروتى'], ['income', 'الدخل والمصاريف'], ['forecast', 'التوقعات']]
 
+// Made once: building a formatter for every cell is what makes a long report slow to draw.
+const DAY_TIME = new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' })
+const PERCENT = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 })
+const NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+const COIN_NUMBER = new Intl.NumberFormat('en-US', { maximumFractionDigits: 8 })
+
 function formatReportCell(report, row, column) {
   const value = row[column]
   const format = report.numberFormats?.find(rule => column + 1 >= rule.column && column + 1 < rule.column + (rule.columns || 1))
   if (format?.format.startsWith('yyyy') && value) {
     const date = new Date(value)
-    if (Number.isFinite(date.getTime())) return new Intl.DateTimeFormat('ar-EG-u-nu-latn', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' }).format(date)
+    if (Number.isFinite(date.getTime())) return DAY_TIME.format(date)
   }
   if (typeof value !== 'number') return String(value ?? '')
   const metricPercent = column === 1 && (String(row[0]).endsWith('%') || row[0] === 'Win Rate')
   if (metricPercent || format?.format.includes('%')) {
-    return new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 }).format(value)
+    return PERCENT.format(value)
   }
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: format?.format.includes('00000000') ? 8 : 2 }).format(value)
+  return (format?.format.includes('00000000') ? COIN_NUMBER : NUMBER).format(value)
 }
 
 export default function Reports() {

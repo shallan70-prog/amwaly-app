@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react'
-import { api } from '../api.js'
 import { useCachedLoader } from '../useCachedLoader.js'
 import { loadHome } from '../homeData.js'
 import StaleBanner from '../components/StaleBanner.jsx'
 import Revalidating from '../components/Revalidating.jsx'
 import PriceWarnings from '../components/PriceWarnings.jsx'
-import { applyFullRefresh, applyWriteResult } from '../cache.js'
+import { applyWriteResult } from '../cache.js'
+import { useFullRefresh } from '../useFullRefresh.js'
 import { money, usd, agoText } from '../format.js'
 import CurrencyDetail from './CurrencyDetail.jsx'
 import DebtsDetail from './DebtsDetail.jsx'
@@ -26,7 +26,8 @@ const DETAIL_KEY = 'amwalyCurrencyDetail'
 const DEBTS_DETAIL = 'DEBTS'
 const HISTORY_DETAIL = 'HISTORY'
 const ENTRY_DETAIL = 'ENTRY'
-const STALE_PRICES_MS = 60 * 60 * 1000
+// Prices are fetched once a day, so they are old only after a day was missed.
+const STALE_PRICES_MS = 26 * 60 * 60 * 1000
 
 function detailFromHistory() {
   const s = window.history.state
@@ -43,6 +44,8 @@ export default function Home({ showToast, setTab }) {
   const [refreshError, setRefreshError] = useState('')
   const [detail, setDetail] = useState(detailFromHistory)
   const [entry, setEntry] = useState(null)
+  // Counts the refreshes, so the follow-up card reads its new numbers.
+  const [refreshes, setRefreshes] = useState(0)
 
   // Each detail page gets its own history entry, so the phone's back button closes it
   // (popstate) instead of leaving the app.
@@ -71,23 +74,14 @@ export default function Home({ showToast, setTab }) {
     closeDetail()
   }
 
-  const refresh = async () => {
-    showToast('بيحدّث الأسعار...')
-    try {
-      const s = await api.refresh()
-      mutate(s)
-      setRefreshError('')
-      applyFullRefresh(s)
-      showToast('تم التحديث')
-    } catch (e) {
-      if (e.message === 'busy_try_again') {
-        showToast('التحديث التلقائى شغال دلوقتى، جرّب تانى بعد شوية')
-        return
-      }
-      setRefreshError(e.message || 'error')
-      showToast('فشل التحديث')
-    }
-  }
+  const { refreshing, refresh } = useFullRefresh(showToast, (summary) => {
+    if (summary) mutate(summary)
+    else reload()
+    setRefreshError('')
+    setRefreshes((n) => n + 1)
+  }, (e) => {
+    if (e.message !== 'busy_try_again') setRefreshError(e.message || 'error')
+  })
 
   if (detail === ENTRY_DETAIL && entry) {
     return <EntryDetail key={entry.id} entry={entry} onBack={closeDetail} onChanged={entryChanged} />
@@ -122,8 +116,9 @@ export default function Home({ showToast, setTab }) {
         <h1>أموالى</h1>
         <button
           onClick={refresh}
+          disabled={refreshing}
           style={{ background: 'none', border: 'none', color: 'var(--info)', fontSize: 14, fontFamily: 'inherit', cursor: 'pointer' }}
-        >↻ تحديث</button>
+        >{refreshing ? 'بيحدّث...' : '↻ تحديث'}</button>
       </div>
       <div className="content">
         {loading && <div className="spinner" />}
@@ -215,7 +210,7 @@ export default function Home({ showToast, setTab }) {
               </div>
             )}
 
-            <FollowCard onOpen={() => setTab('follow')} />
+            <FollowCard key={refreshes} onOpen={() => setTab('follow')} />
 
             {data.recent && (
               <div className="card">
